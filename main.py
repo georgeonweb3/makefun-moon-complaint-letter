@@ -2,8 +2,9 @@
 
 Writes the final letter to $MAKEFUN_OUTPUT_DIR/entry.txt
 (fallback /output/entry.txt), with gate checks: non-empty, total length
-<= 500 characters including newlines, addressed to Earth, signed by the
-Moon, no template placeholders. Deterministic, no network.
+<= 500 characters including newlines (the written file, trailing newline
+included, is checked too), addressed to Earth, signed by the Moon, no
+template placeholders. Deterministic, no network.
 """
 
 import os
@@ -57,6 +58,15 @@ def main() -> int:
         written = fh.read()
     if written != LETTER + "\n":
         print("verify failed: entry.txt mismatch", file=sys.stderr)
+        return 1
+    # The sealed gate counts the file as written, so the trailing newline
+    # must fit inside the 500-character cap as well.
+    if len(written) > MAX_CHARS:
+        print(
+            f"gate failed after write: file is {len(written)} chars, "
+            f"cap is {MAX_CHARS}",
+            file=sys.stderr,
+        )
         return 1
     problem = check_gate(written.rstrip("\n"))
     if problem:
